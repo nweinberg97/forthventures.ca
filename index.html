@@ -166,13 +166,37 @@ h1{animation-delay:2.6s}
  .horizon{left:10%;right:-30%}
  .spot{background:radial-gradient(420px 320px at var(--mx,70%) var(--my,50%),rgba(190,203,221,.07),transparent 70%)}
 }
-/* responsive: on narrow phones the email field and button stack so neither gets squeezed */
-@media(max-width:440px){
- form{flex-direction:column;max-width:340px}
- input{width:100%;text-align:center}
- button{width:100%;border-top:1px solid rgba(237,234,227,.18)}
- .wrap{padding:0 20px}
+
+/* the form is always visible: no fade-in, so resizing can never hide it */
+form,.msg{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+/* once the intro has played, freeze everything in its final state so a resize never replays it */
+.settled .kick,.settled h1,.settled .motto,.settled .lede,.settled .roadmap,.settled .roadmap .rule,.settled .fine,.settled .core,.settled .mission .sub{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+
+/* responsive: one layout at every size. Left-aligned column, same hierarchy as desktop, scaled down in proportion. */
+form{-webkit-backdrop-filter:blur(8px)}
+button .short{display:none}
+@media(max-width:899px){
+ .main{text-align:left;align-items:center}
+ .main .wrap{align-items:flex-start;max-width:1200px;padding-block:clamp(32px,8vh,72px) clamp(40px,8vh,80px)}
+ .main .wrap>*{max-width:520px}
+ .main .wrap>form{max-width:420px}
+ .main .wrap>.lede{max-width:420px}
+ .main .wrap>.roadmap{max-width:380px}
+ .kick{padding-left:0;margin:0 0 28px;font-size:11.5px;letter-spacing:.3em}
+ h1{font-size:clamp(36px,11.4vw,60px);letter-spacing:.13em;padding-left:0;line-height:1.04}
+ .motto{font-size:clamp(21px,5.8vw,27px);line-height:1.3;margin-top:28px}
+ .lede{font-size:16px;line-height:1.75;margin-top:14px;text-wrap:pretty}
+ form{flex-direction:row;width:100%;max-width:420px;margin-top:44px}
+ input,button{min-height:46px}
+ input{font-size:16px;padding:0 14px;text-align:left}
+ button{font-size:10.5px;letter-spacing:.14em;padding:0 16px}
+ .msg{margin-top:10px}
+ .roadmap{align-items:flex-start;text-align:left;margin-top:56px;font-size:13.5px;line-height:1.7;gap:16px}
+ .bottom .wrap{font-size:12px;padding-bottom:24px}
 }
+@media(max-width:420px){button .full{display:none}button .short{display:inline}button{padding:0 18px}}
+
+.bottom .wrap{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important}
 </style>
 </head>
 <body>
@@ -195,14 +219,15 @@ h1{animation-delay:2.6s}
   <form id="f" novalidate>
    <label for="e" class="vh">Email</label>
    <input id="e" type="email" placeholder="Your email" autocomplete="email" required>
-   <button type="submit">Notify me at launch</button>
+   <button type="submit"><span class="full">Notify me at launch</span><span class="short">Notify me</span></button>
   </form>
   <p class="msg" id="m" role="status"></p>
   <p class="roadmap"><span class="rule" aria-hidden="true"></span>Starting with everyday products, building toward infrastructure for human potential.</p>
  </div></main>
- <footer class="bottom"><div class="wrap"><span>Made in Vancouver</span><span>© 2026 Forth Ventures™</span></div></footer>
+ <footer class="bottom"><div class="wrap"><span>© 2026 Forth Ventures™</span></div></footer>
 </div>
 <script>
+setTimeout(function(){document.body.classList.add("settled")},6000);
 (function(){var f=document.getElementById('f'),m=document.getElementById('m'),x=document.getElementById('e'),b=f.querySelector('button');f.addEventListener('submit',function(e){e.preventDefault();if(!x.checkValidity()||!x.value){m.textContent='Please enter a valid email.';return}var P={from_name:'Forth waitlist',reply_to:x.value,message:'New Forth waitlist signup: '+x.value};b.disabled=true;m.textContent='Adding you…';fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:'service_wrnbapd',template_id:'template_vc7abxh',user_id:'qZCMk0yO7Rwu_EXe2',template_params:P})}).then(function(r){if(!r.ok)throw 0;m.textContent="You're on the list. We'll be in touch at launch.";f.reset()}).catch(function(){m.textContent='Something went wrong. Please try again.'}).finally(function(){b.disabled=false})})})();
 /* Vancouver footage: add files with these names to video/ and they play in turn, crossfading. */
 (function(){
